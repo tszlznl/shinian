@@ -139,7 +139,6 @@ export function FloatWindowContent(props: { store: ShinianStoreState }) {
         backgroundColor: t().surface,
         borderWidth: METRICS.hairline,
         borderColor: t().borderStrong,
-        borderRadius: METRICS.radiusPanel,
         overflow: "hidden",
         flexDirection: "column",
       }}
