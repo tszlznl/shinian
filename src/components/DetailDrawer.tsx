@@ -222,6 +222,19 @@ export function DetailDrawer(props: { store: ShinianStoreState }) {
         <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
           <UiIconButton
             t={t}
+            testID="btn-drawer-copy-ai"
+            icon="copy"
+            accessibilityLabel="复制给 AI"
+            tooltip="复制给 AI"
+            onPress={() => {
+              const cur = note();
+              if (!cur) return;
+              flushSaveFor(loadedId);
+              void store.copyNoteForAi(cur.id);
+            }}
+          />
+          <UiIconButton
+            t={t}
             testID="btn-drawer-star"
             icon="star"
             accessibilityLabel={note()?.isStarred ? "取消星标" : "加星标"}

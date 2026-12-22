@@ -24,6 +24,7 @@ export function NoteCard(props: {
   function openMenu() {
     Menu.popup([
       { label: "编辑", onSelect: () => store.openNoteDrawer(note.id) },
+      { label: "复制给 AI", onSelect: () => void store.copyNoteForAi(note.id) },
       {
         label: note.isStarred ? "取消星标" : "加星标",
         onSelect: () => store.saveNoteUpdate({ id: note.id, isStarred: !note.isStarred }),

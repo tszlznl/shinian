@@ -1,4 +1,4 @@
-import { colorScheme, computed, signal } from "nsh";
+import { Clipboard, colorScheme, computed, signal } from "nsh";
 import {
   NativeStoreClient,
   type AppConfig,
@@ -503,6 +503,48 @@ export function createShinianStore(client: NativeStoreClient) {
     return client.listAllFolders(bookId);
   }
 
+  function buildFolderPath(bookId: string, folderId: string | null): string {
+    const bookName = books().find((b) => b.id === bookId)?.name ?? bookId;
+    if (!folderId) return bookName;
+    const all = client.listAllFolders(bookId);
+    const byId = new Map<string, Folder>(all.map((f) => [f.id, f]));
+    const parts: string[] = [];
+    let cur: string | null = folderId;
+    for (let i = 0; i < 32 && cur; i++) {
+      const f = byId.get(cur);
+      if (!f) break;
+      parts.unshift(f.name);
+      cur = f.parentId;
+    }
+    return parts.length > 0 ? `${bookName} > ${parts.join(" > ")}` : bookName;
+  }
+
+  async function copyNoteForAi(noteId: string): Promise<void> {
+    const detail = client.getNote(noteId);
+    if (!detail) return;
+    const path = buildFolderPath(detail.bookId, detail.folderId);
+    const body = (detail.bodyMd || detail.plainText || "").trim();
+    const lines = [`> 位置：${path}`];
+    if (detail.sourceUrl) lines.push(`> 来源：${detail.sourceUrl}`);
+    lines.push("", body);
+    await Clipboard.writeText(lines.join("\n"));
+    showToast("已复制给 AI");
+  }
+
+  async function copyFolderForAi(bookId: string, folderId: string): Promise<void> {
+    const path = buildFolderPath(bookId, folderId);
+    const items = client.listNotes(bookId, folderId, "updated_desc");
+    const sections: string[] = [`# ${path}`];
+    for (const item of items) {
+      const detail = client.getNote(item.id);
+      if (!detail) continue;
+      const body = (detail.bodyMd || detail.plainText || "").trim();
+      if (body) sections.push(body);
+    }
+    await Clipboard.writeText(sections.join("\n\n---\n\n"));
+    showToast(`已复制 ${items.length} 条给 AI`);
+  }
+
   function jumpToSearchResult(hit: NoteSummary) {
     searchOpen.set(false);
     navigateTo({ kind: "book", bookId: hit.bookId, folderId: hit.folderId });
@@ -578,6 +620,8 @@ export function createShinianStore(client: NativeStoreClient) {
     importPmpxBase64,
     searchNotes,
     listAllFolders,
+    copyNoteForAi,
+    copyFolderForAi,
     jumpToSearchResult,
   };
 }

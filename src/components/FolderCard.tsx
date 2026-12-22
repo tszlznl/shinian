@@ -23,6 +23,7 @@ export function FolderCard(props: {
   function openMenu() {
     Menu.popup([
       { label: "打开", onSelect: openFolder },
+      { label: "复制给 AI", onSelect: () => void store.copyFolderForAi(folder.bookId, folder.id) },
       {
         label: "重命名",
         onSelect: () => {
