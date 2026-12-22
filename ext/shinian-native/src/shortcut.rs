@@ -139,7 +139,8 @@ impl KdeShortcutManager {
                 return Ok(false);
             }
 
-            // 2. Bind (or force-rebind via SetPresent = 4) the active key combination
+            // 2. Bind (or force-rebind) with SetPresent (2) | NoAutoloading (4) = 6
+            //    Without SetPresent (2), KDE marks the component isActive=false and KWin ignores presses!
             let set_out = Command::new("gdbus")
                 .args([
                     "call",
@@ -152,7 +153,7 @@ impl KdeShortcutManager {
                     "org.kde.KGlobalAccel.setShortcut",
                     &action,
                     &format!("[{qt_key}]"),
-                    "uint32 4",
+                    "uint32 6",
                 ])
                 .output()
                 .map_err(|e| format!("gdbus setShortcut failed: {e}"))?;
