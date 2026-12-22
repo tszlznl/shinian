@@ -336,4 +336,16 @@ export class NativeStoreClient {
       this.raw.importPmpxBase64Json(archiveBase64, targetBookId ?? "", conflictMode),
     );
   }
+
+  registerNativeShortcut(shortcut: string): boolean {
+    return this.raw.registerNativeShortcut(shortcut);
+  }
+
+  stopNativeShortcut(): void {
+    this.raw.stopNativeShortcut();
+  }
+
+  waitNativeShortcutEvent(): Promise<boolean> {
+    return this.raw.waitNativeShortcutEvent();
+  }
 }

@@ -1,4 +1,4 @@
-import { computed, effect, signal } from "nsh";
+import { cleanup, computed, effect, signal } from "nsh";
 import { Application, GlobalShortcut, isAvailable, Tray, Window } from "nsh/desktop";
 import trayIcon from "../assets/app-icon-tray.png";
 import { MainWindow } from "./windows/MainWindow";
@@ -18,14 +18,11 @@ export function ShinianApp(props: {
   if (desktopActive) {
     Application.setQuitMode("explicit");
 
-    Application.on("reopen", () => {
-      mainOpen.set(true);
-      Window.get("main")?.focus();
-    });
-
     Application.on("secondInstance", (launch) => {
       if (launch.args.includes("--float")) {
-        store.floatOpen.set(!store.floatOpen());
+        const next = !store.floatOpen();
+        store.floatOpen.set(next);
+        if (next) Window.get("float")?.focus();
       } else {
         mainOpen.set(true);
         Window.get("main")?.focus();
@@ -68,16 +65,52 @@ export function ShinianApp(props: {
     const shortcutSignal = computed(() => store.config().globalShortcut);
     let lastRegisteredShortcut: string | null = null;
     let shortcutGen = 0;
+    let nativeLoopStarted = false;
+    let disposed = false;
+
+    const startNativeLoop = () => {
+      if (nativeLoopStarted) return;
+      nativeLoopStarted = true;
+      void (async () => {
+        while (!disposed) {
+          const fired = await store.waitNativeShortcutEvent();
+          if (!fired || disposed) break;
+          const next = !store.floatOpen();
+          store.floatOpen.set(next);
+          if (next) Window.get("float")?.focus();
+        }
+      })();
+    };
+
+    cleanup(() => {
+      disposed = true;
+      store.stopNativeShortcut();
+    });
+    Application.on("quit", () => {
+      disposed = true;
+      store.stopNativeShortcut();
+    });
 
     effect(() => {
       const shortcut = shortcutSignal().trim();
       if (!shortcut || shortcut === lastRegisteredShortcut) return;
       lastRegisteredShortcut = shortcut;
       const gen = ++shortcutGen;
+
+      // Prefer direct KDE KGlobalAccel D-Bus registration on Linux KDE Plasma
+      // (avoids stalled/headless xdg-desktop-portal-kde dialogs).
+      if (store.registerNativeShortcut(shortcut)) {
+        store.shortcutRegistered.set(true);
+        startNativeLoop();
+        return;
+      }
+
       try {
         GlobalShortcut.unregisterAll();
-        void GlobalShortcut.register(shortcut, () => {
-          store.floatOpen.set(!store.floatOpen());
+        void GlobalShortcut.register(shortcut.toLowerCase(), () => {
+          const next = !store.floatOpen();
+          store.floatOpen.set(next);
+          if (next) Window.get("float")?.focus();
         })
           .then((ok) => {
             if (gen === shortcutGen) store.shortcutRegistered.set(ok);

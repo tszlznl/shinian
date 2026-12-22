@@ -545,6 +545,18 @@ export function createShinianStore(client: NativeStoreClient) {
     showToast(`已复制 ${items.length} 条给 AI`);
   }
 
+  function registerNativeShortcut(shortcut: string): boolean {
+    return client.registerNativeShortcut(shortcut);
+  }
+
+  function stopNativeShortcut(): void {
+    client.stopNativeShortcut();
+  }
+
+  function waitNativeShortcutEvent(): Promise<boolean> {
+    return client.waitNativeShortcutEvent();
+  }
+
   function jumpToSearchResult(hit: NoteSummary) {
     searchOpen.set(false);
     navigateTo({ kind: "book", bookId: hit.bookId, folderId: hit.folderId });
@@ -622,6 +634,9 @@ export function createShinianStore(client: NativeStoreClient) {
     listAllFolders,
     copyNoteForAi,
     copyFolderForAi,
+    registerNativeShortcut,
+    stopNativeShortcut,
+    waitNativeShortcutEvent,
     jumpToSearchResult,
   };
 }

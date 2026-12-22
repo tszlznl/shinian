@@ -2,12 +2,15 @@
 
 pub mod config;
 pub mod pmpx;
+pub mod shortcut;
 pub mod store;
 
 use base64::Engine as _;
 use config::{AppConfig, copy_dir_recursive};
 use nsh_core::prelude::*;
+use shortcut::KdeShortcutManager;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::Ordering;
 use std::sync::Mutex;
 use store::{
     BookDeleteMode, CreateNoteInput, ImportConflictMode, ImportRootMode, StoreEngine,
@@ -23,6 +26,7 @@ struct Inner {
     config_path: PathBuf,
     config: AppConfig,
     engine: StoreEngine,
+    shortcut_mgr: KdeShortcutManager,
 }
 
 /// Persistent SQLite + attachments + config handle exposed to TSX.
@@ -56,6 +60,7 @@ impl ShinianStore {
                 config_path,
                 config,
                 engine,
+                shortcut_mgr: KdeShortcutManager::new(),
             }),
         }
     }
@@ -78,6 +83,7 @@ impl ShinianStore {
                 config_path,
                 config,
                 engine,
+                shortcut_mgr: KdeShortcutManager::new(),
             }),
         }
     }
@@ -582,6 +588,33 @@ impl ShinianStore {
             Ok(v) => ok_json(&v),
             Err(e) => err_json(e),
         }
+    }
+
+    /// Registers or rebinds the global shortcut directly via KDE `org.kde.kglobalaccel` on Linux.
+    /// Returns `true` if KDE KGlobalAccel accepted the binding, or `false` on non-KDE platforms.
+    pub fn register_native_shortcut(&self, shortcut: String) -> bool {
+        let mut guard = self.inner.lock().unwrap();
+        guard.shortcut_mgr.register(&shortcut).unwrap_or(false)
+    }
+
+    /// Stops the native KDE shortcut listener and unregisters the binding.
+    pub fn stop_native_shortcut(&self) {
+        let mut guard = self.inner.lock().unwrap();
+        guard.shortcut_mgr.stop();
+    }
+
+    /// Awaits the next native KDE global shortcut trigger without polling or timers.
+    /// Resolves to `true` when triggered, or `false` when stopped.
+    pub async fn wait_native_shortcut_event(this: Instance<Self>) -> bool {
+        let (notify, shutdown) = this.with(|s| {
+            let guard = s.inner.lock().unwrap();
+            guard.shortcut_mgr.notifier()
+        });
+        if shutdown.load(Ordering::Relaxed) {
+            return false;
+        }
+        notify.notified().await;
+        !shutdown.load(Ordering::Relaxed)
     }
 
     /// Simple health-check endpoint returning `{ "ok": true }`.
