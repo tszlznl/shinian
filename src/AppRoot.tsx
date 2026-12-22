@@ -159,6 +159,7 @@ export function ShinianApp(props: {
         kind="panel"
         level="floating"
         frame="none"
+        transparent
         open={store.floatOpen()}
         defaultSize={{ width: 420, height: 250 }}
         minSize={{ width: 340, height: 210 }}
