@@ -18,6 +18,20 @@ export function ShinianApp(props: {
   if (desktopActive) {
     Application.setQuitMode("explicit");
 
+    Application.on("reopen", () => {
+      mainOpen.set(true);
+      Window.get("main")?.focus();
+    });
+
+    Application.on("secondInstance", (launch) => {
+      if (launch.args.includes("--float")) {
+        store.floatOpen.set(!store.floatOpen());
+      } else {
+        mainOpen.set(true);
+        Window.get("main")?.focus();
+      }
+    });
+
     effect(() => {
       const floatShown = store.floatOpen();
       const mainShown = mainOpen();

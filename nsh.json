@@ -3,6 +3,7 @@
   "id": "app.shinian.desktop",
   "version": "0.1.0",
   "build": 1,
+  "singleInstance": true,
   "window": {
     "title": "拾念",
     "defaultSize": { "width": 1280, "height": 800 },
