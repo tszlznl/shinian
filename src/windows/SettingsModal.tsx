@@ -1,4 +1,4 @@
-import { effect, Picker, Scroll, signal, Text, View } from "nsh";
+import { Clipboard, effect, Picker, Scroll, signal, Text, View } from "nsh";
 import { Button, Dialog, Input, ToggleGroup } from "nsh/base";
 import { TokensPreview } from "../components/TokensPreview";
 import { bytesToBase64 } from "../utils/format";
@@ -133,6 +133,52 @@ export function SettingsModal(props: { store: ShinianStoreState }) {
   const lightPalettes = PALETTE_META.filter((p) => p.mode === "light");
   const darkPalettes = PALETTE_META.filter((p) => p.mode === "dark");
   const dirChanged = () => dataDirInput().trim() !== store.config().dataDir;
+
+  const cliBinPath = () => {
+    const dir = store.config().dataDir;
+    const m = dir.match(/^(\/(?:home|Users)\/[^/]+\/)/);
+    return m ? `${m[1]}.local/bin/shinian-cli` : "shinian-cli";
+  };
+
+  const mcpConfigJson = () =>
+    JSON.stringify(
+      {
+        mcpServers: {
+          shinian: {
+            command: cliBinPath(),
+            args: ["mcp"],
+          },
+        },
+      },
+      null,
+      2,
+    );
+
+  const cliUsageSnippet = () =>
+    [
+      `${cliBinPath()} books`,
+      `${cliBinPath()} search "关键词"`,
+      `${cliBinPath()} context --book global`,
+      `${cliBinPath()} add --text "新灵感"`,
+    ].join("\n");
+
+  async function copyMcpConfig() {
+    await Clipboard.writeText(mcpConfigJson());
+    ioFeedback.set("已复制 MCP 配置");
+    store.showToast("已复制 MCP 配置");
+  }
+
+  async function copyCliPath() {
+    await Clipboard.writeText(cliBinPath());
+    ioFeedback.set("已复制 CLI 路径");
+    store.showToast("已复制 CLI 路径");
+  }
+
+  async function copyCliUsage() {
+    await Clipboard.writeText(cliUsageSnippet());
+    ioFeedback.set("已复制 CLI 常用命令");
+    store.showToast("已复制 CLI 常用命令");
+  }
 
   return (
     <Dialog
@@ -337,6 +383,101 @@ export function SettingsModal(props: { store: ShinianStoreState }) {
                       checked={keepDuplicateCopy()}
                       onChange={(checked) => keepDuplicateCopy.set(checked)}
                     />
+                  </View>
+                </SectionCard>
+
+                {/* CLI & stdio MCP Server */}
+                <SectionCard title="CLI 与 MCP" t={t}>
+                  <View style={{ gap: 10 }}>
+                    <View
+                      style={{
+                        paddingHorizontal: 10,
+                        paddingVertical: 8,
+                        borderRadius: METRICS.radiusSm,
+                        backgroundColor: t().surface,
+                        borderWidth: METRICS.hairline,
+                        borderColor: t().separator,
+                        gap: 4,
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontFamily: METRICS.fontMono,
+                          fontSize: METRICS.fontSm,
+                          color: t().text,
+                          numberOfLines: 1,
+                        }}
+                      >
+                        {cliBinPath()}
+                      </Text>
+                      <Text
+                        style={{
+                          fontFamily: METRICS.fontMono,
+                          fontSize: METRICS.fontSm,
+                          color: t().textMuted,
+                          numberOfLines: 1,
+                        }}
+                      >
+                        books  folders  list  search  get  add  context  mcp
+                      </Text>
+                    </View>
+
+                    <View
+                      style={{
+                        padding: 10,
+                        borderRadius: METRICS.radiusSm,
+                        backgroundColor: t().surface,
+                        borderWidth: METRICS.hairline,
+                        borderColor: t().separator,
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontFamily: METRICS.fontMono,
+                          fontSize: METRICS.fontSm,
+                          lineHeight: 18,
+                          color: t().textSecondary,
+                        }}
+                      >
+                        {mcpConfigJson()}
+                      </Text>
+                    </View>
+
+                    <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
+                      <UiButton
+                        t={t}
+                        testID="btn-copy-mcp-config"
+                        size="sm"
+                        variant="primary"
+                        onPress={() => void copyMcpConfig()}
+                      >
+                        <Text style={{ fontFamily: METRICS.fontSans, fontSize: METRICS.fontSm, fontWeight: "500", color: t().onAccent }}>
+                          复制 MCP 配置
+                        </Text>
+                      </UiButton>
+                      <UiButton
+                        t={t}
+                        testID="btn-copy-cli-path"
+                        size="sm"
+                        variant="secondary"
+                        onPress={() => void copyCliPath()}
+                      >
+                        <Text style={{ fontFamily: METRICS.fontSans, fontSize: METRICS.fontSm, color: t().text }}>
+                          复制 CLI 路径
+                        </Text>
+                      </UiButton>
+                      <UiButton
+                        t={t}
+                        testID="btn-copy-cli-usage"
+                        size="sm"
+                        variant="secondary"
+                        onPress={() => void copyCliUsage()}
+                      >
+                        <Text style={{ fontFamily: METRICS.fontSans, fontSize: METRICS.fontSm, color: t().text }}>
+                          复制命令示例
+                        </Text>
+                      </UiButton>
+                    </View>
                   </View>
                 </SectionCard>
 
