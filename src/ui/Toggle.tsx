@@ -8,6 +8,7 @@ export function UiFormatToggle(props: {
   t: () => ColorTokens;
   icon: IconName;
   accessibilityLabel: string;
+  tooltip?: string;
   pressed: boolean;
   compact?: boolean;
   onChange: (pressed: boolean) => void;
@@ -18,7 +19,7 @@ export function UiFormatToggle(props: {
   return (
     <Toggle
       pressed={props.pressed}
-      tooltip={props.accessibilityLabel}
+      tooltip={props.tooltip ?? props.accessibilityLabel}
       accessibilityLabel={props.accessibilityLabel}
       hitSlop={3}
       onChange={(e) => props.onChange(e.pressed)}

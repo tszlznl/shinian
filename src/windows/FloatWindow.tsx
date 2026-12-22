@@ -4,6 +4,7 @@ import { currentWindow, isAvailable } from "nsh/desktop";
 import {
   Button,
   createRichEditor,
+  markdown,
   RichEditor,
   StarterKit,
   toggleList,
@@ -31,6 +32,14 @@ export function FloatWindowContent(props: { store: ShinianStoreState }) {
 
   const editor = createRichEditor({
     extensions: [StarterKit],
+    plugins: [
+      markdown({
+        blockRules: true,
+        inlineRules: true,
+        paste: true,
+        copyAsMarkdown: true,
+      }),
+    ],
   });
 
   const targetBookId = signal<string>("global");

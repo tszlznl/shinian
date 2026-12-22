@@ -3,6 +3,7 @@ import {
   Button,
   createRichEditor,
   Input,
+  markdown,
   RichEditor,
   setBlockType,
   setMark,
@@ -30,6 +31,14 @@ export function QuickCaptureDock(props: {
 
   const editor = createRichEditor({
     extensions: [StarterKit],
+    plugins: [
+      markdown({
+        blockRules: true,
+        inlineRules: true,
+        paste: true,
+        copyAsMarkdown: true,
+      }),
+    ],
   });
 
   const draftAttachments = signal<DraftAttachment[]>([]);

@@ -8,7 +8,9 @@ import check from "../../assets/icons/check.svg";
 import chevronDown from "../../assets/icons/chevron-down.svg";
 import chevronLeft from "../../assets/icons/chevron-left.svg";
 import chevronRight from "../../assets/icons/chevron-right.svg";
+import chevronUp from "../../assets/icons/chevron-up.svg";
 import chevronsUpDown from "../../assets/icons/chevrons-up-down.svg";
+import code from "../../assets/icons/code.svg";
 import copy from "../../assets/icons/copy.svg";
 import download from "../../assets/icons/download.svg";
 import externalLink from "../../assets/icons/external-link.svg";
@@ -17,6 +19,7 @@ import folder from "../../assets/icons/folder.svg";
 import folderInput from "../../assets/icons/folder-input.svg";
 import folderOpen from "../../assets/icons/folder-open.svg";
 import folderPlus from "../../assets/icons/folder-plus.svg";
+import highlighter from "../../assets/icons/highlighter.svg";
 import image from "../../assets/icons/image.svg";
 import italic from "../../assets/icons/italic.svg";
 import layoutGrid from "../../assets/icons/layout-grid.svg";
@@ -28,19 +31,23 @@ import listTodo from "../../assets/icons/list-todo.svg";
 import maximize2 from "../../assets/icons/maximize-2.svg";
 import menu from "../../assets/icons/menu.svg";
 import minimize2 from "../../assets/icons/minimize-2.svg";
+import minus from "../../assets/icons/minus.svg";
 import moon from "../../assets/icons/moon.svg";
 import palette from "../../assets/icons/palette.svg";
 import panelBottomOpen from "../../assets/icons/panel-bottom-open.svg";
 import pin from "../../assets/icons/pin.svg";
 import plus from "../../assets/icons/plus.svg";
 import quote from "../../assets/icons/quote.svg";
+import redo from "../../assets/icons/redo.svg";
 import search from "../../assets/icons/search.svg";
 import settings from "../../assets/icons/settings.svg";
 import star from "../../assets/icons/star.svg";
 import strikethrough from "../../assets/icons/strikethrough.svg";
 import sun from "../../assets/icons/sun.svg";
+import table from "../../assets/icons/table.svg";
 import trash2 from "../../assets/icons/trash-2.svg";
 import underline from "../../assets/icons/underline.svg";
+import undo from "../../assets/icons/undo.svg";
 import upload from "../../assets/icons/upload.svg";
 import x from "../../assets/icons/x.svg";
 
@@ -52,7 +59,9 @@ export const LUCIDE_ICONS = {
   "chevron-down": chevronDown,
   "chevron-left": chevronLeft,
   "chevron-right": chevronRight,
+  "chevron-up": chevronUp,
   "chevrons-up-down": chevronsUpDown,
+  code,
   copy,
   download,
   "external-link": externalLink,
@@ -61,6 +70,7 @@ export const LUCIDE_ICONS = {
   "folder-input": folderInput,
   "folder-open": folderOpen,
   "folder-plus": folderPlus,
+  highlighter,
   image,
   italic,
   "layout-grid": layoutGrid,
@@ -72,19 +82,23 @@ export const LUCIDE_ICONS = {
   "maximize-2": maximize2,
   menu,
   "minimize-2": minimize2,
+  minus,
   moon,
   palette,
   "panel-bottom-open": panelBottomOpen,
   pin,
   plus,
   quote,
+  redo,
   search,
   settings,
   star,
   strikethrough,
   sun,
+  table,
   "trash-2": trash2,
   underline,
+  undo,
   upload,
   x,
 } as const satisfies Record<string, ImageAsset>;
