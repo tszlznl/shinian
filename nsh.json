@@ -1,0 +1,16 @@
+{
+  "name": "拾念",
+  "id": "app.shinian.desktop",
+  "version": "0.1.0",
+  "build": 1,
+  "window": {
+    "title": "拾念",
+    "defaultSize": { "width": 1280, "height": 800 },
+    "minSize": { "width": 720, "height": 540 }
+  },
+  "dependencies": {
+    "shinian-native": {
+      "path": "ext/shinian-native"
+    }
+  }
+}
