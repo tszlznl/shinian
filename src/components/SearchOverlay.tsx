@@ -184,16 +184,19 @@ export function SearchOverlay(props: { store: ShinianStoreState }) {
                           flexDirection: "row",
                           alignItems: "center",
                           justifyContent: "space-between",
-                          gap: 8,
+                          gap: 10,
+                          overflow: "hidden",
                         }}
                       >
-                        <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flex: 1 }}>
+                        <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flex: 1, minWidth: 0, overflow: "hidden" }}>
                           <Text
                             style={{
                               fontFamily: METRICS.fontSans,
                               fontSize: METRICS.fontBase,
                               fontWeight: "600",
                               color: t().text,
+                              flex: 1,
+                              minWidth: 0,
                               numberOfLines: 1,
                             }}
                           >
@@ -206,7 +209,7 @@ export function SearchOverlay(props: { store: ShinianStoreState }) {
                             <Icon name="link" size={12} color={t().link} />
                           )}
                         </View>
-                        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                        <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flexShrink: 0 }}>
                           <Text style={{ fontFamily: METRICS.fontSans, fontSize: METRICS.fontSm, color: t().textMuted }}>
                             {bookNameMap().get(hit.bookId) ?? "全局灵感"}
                           </Text>

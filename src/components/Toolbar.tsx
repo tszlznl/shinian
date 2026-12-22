@@ -7,12 +7,13 @@ import type { SortMode } from "../services/nativeStore";
 import type { ShinianStoreState } from "../state/store";
 
 const SORT_LABELS: Record<SortMode, string> = {
+  random: "随机浏览",
   updated_desc: "最近更新",
   created_desc: "最近创建",
   title_asc: "按标题",
 };
 
-const SORT_CYCLE: SortMode[] = ["updated_desc", "created_desc", "title_asc"];
+const SORT_CYCLE: SortMode[] = ["random", "updated_desc", "created_desc", "title_asc"];
 
 export function Toolbar(props: {
   store: ShinianStoreState;
@@ -41,6 +42,7 @@ export function Toolbar(props: {
   function cycleSort() {
     const idx = SORT_CYCLE.indexOf(store.sortBy());
     const next = SORT_CYCLE[(idx + 1) % SORT_CYCLE.length];
+    if (next === "random") store.reshuffleNotes();
     store.sortBy.set(next);
     store.refreshAll();
   }

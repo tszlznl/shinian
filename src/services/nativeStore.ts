@@ -7,7 +7,7 @@ export type EditorFontId = "wenkai" | "harmony" | "zhisong";
 export type EditorFontSizeId = "sm" | "md" | "lg" | "xl";
 export type EditorLineHeightId = "compact" | "normal" | "relaxed";
 export type EditorParagraphSpacingId = "compact" | "normal" | "relaxed";
-export type SortMode = "updated_desc" | "created_desc" | "title_asc";
+export type SortMode = "random" | "updated_desc" | "created_desc" | "title_asc";
 export type SearchFilter = "all" | "clips" | "images";
 
 export interface AppConfig {

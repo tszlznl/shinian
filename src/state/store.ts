@@ -65,7 +65,32 @@ export function createShinianStore(client: NativeStoreClient) {
   const config = signal<AppConfig>(client.getConfig());
   const activeView = signal<ActiveView>({ kind: "book", bookId: "global", folderId: null });
   const viewMode = signal<ViewMode>("grid");
-  const sortBy = signal<SortMode>("updated_desc");
+  const sortBy = signal<SortMode>("random");
+  const sessionShuffleSeed = signal<number>(((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0) || 1);
+
+  function hashOrder(id: string, seed: number): number {
+    let h = seed >>> 0;
+    for (let i = 0; i < id.length; i++) {
+      h ^= id.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    h ^= h >>> 16;
+    h = Math.imul(h, 0x85ebca6b) >>> 0;
+    h ^= h >>> 13;
+    h = Math.imul(h, 0xc2b2ae35) >>> 0;
+    h ^= h >>> 16;
+    return h >>> 0;
+  }
+
+  function applyNoteOrder(list: NoteSummary[]): NoteSummary[] {
+    if (sortBy() !== "random") return list;
+    const seed = sessionShuffleSeed();
+    return [...list].sort((a, b) => hashOrder(a.id, seed) - hashOrder(b.id, seed));
+  }
+
+  function reshuffleNotes() {
+    sessionShuffleSeed.set(((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0) || 1);
+  }
   const lastSavedAt = signal<number>(Date.now());
 
   const books = signal<Book[]>([]);
@@ -135,11 +160,12 @@ export function createShinianStore(client: NativeStoreClient) {
     if (view.kind === "media-clips") {
       folderCards.set([]);
       breadcrumbs.set([]);
-      notes.set(client.listMediaAndClips());
+      notes.set(applyNoteOrder(client.listMediaAndClips()));
     } else {
       folderCards.set(client.listFolderCards(view.bookId, view.folderId));
       breadcrumbs.set(view.folderId ? client.getFolderBreadcrumbs(view.folderId) : []);
-      notes.set(client.listNotes(view.bookId, view.folderId, sortBy()));
+      const nativeSort = sortBy() === "random" ? "updated_desc" : sortBy();
+      notes.set(applyNoteOrder(client.listNotes(view.bookId, view.folderId, nativeSort)));
     }
     const selId = selectedNoteId();
     if (selId) {
@@ -571,6 +597,7 @@ export function createShinianStore(client: NativeStoreClient) {
     activeView,
     viewMode,
     sortBy,
+    reshuffleNotes,
     lastSavedAt,
     books,
     mediaClipsCount,
